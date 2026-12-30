@@ -14,7 +14,7 @@ export default function HeroSection({ data, recipient, year }) {
         <h1>{data.title}</h1>
         <p>{data.subtitle} Here is to a brilliant {year} and all the good things it brings.</p>
         <div className="hero-actions">
-          <a className="button-primary" href="#celebration">{data.buttonText} <ArrowRight size={17} /></a>
+          {/* <a className="button-primary" href="#celebration">{data.buttonText} <ArrowRight size={17} /></a> */}
           <a className="button-quiet" href="#message">Read your note <ArrowDown size={15} /></a>
         </div>
       </motion.div>

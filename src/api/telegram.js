@@ -1,10 +1,16 @@
-export async function POST(req) {
+import process from 'node:process'
+
+export async function POST(req, env = process.env) {
   const { message, year } = await req.json()
   const text = String(message || '').trim()
   if (!text) return Response.json({ error: 'Empty message' }, { status: 400 })
 
-  const token = process.env.TELEGRAM_BOT_TOKEN
-  const chatId = process.env.TELEGRAM_CHAT_ID
+  const token = env.TELEGRAM_BOT_TOKEN
+  const chatId = env.TELEGRAM_CHAT_ID
+  if (!token || !chatId) {
+    console.error('Telegram API is missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID')
+    return Response.json({ error: 'Telegram is not configured' }, { status: 500 })
+  }
 
   const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
