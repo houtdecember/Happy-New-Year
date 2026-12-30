@@ -11,6 +11,10 @@ npm run dev
 
 Create a production build with `npm run build`, or check code style with `npm run lint`.
 
+## Configure Telegram delivery
+
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the deployment environment. In Vercel, add both under **Project Settings → Environment Variables**, then redeploy. For local development, add them to `.env` (do not commit that file). The bot must be able to send messages to the configured chat.
+
 ## Customize the gift
 
 Edit `src/data/data.js` for names, greetings, section copy, settings, and wish cards. Components read their content from this object so personal details do not need to be changed in the UI code.

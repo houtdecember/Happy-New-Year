@@ -1,7 +1,11 @@
 import process from 'node:process'
 
-export async function POST(req, env = process.env) {
-  const { message, year } = await req.json()
+async function sendTelegram(payload, env) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return Response.json({ error: 'Invalid request body' }, { status: 400 })
+  }
+
+  const { message, year } = payload
   const text = String(message || '').trim()
   if (!text) return Response.json({ error: 'Empty message' }, { status: 400 })
 
@@ -23,4 +27,29 @@ export async function POST(req, env = process.env) {
 
   if (!tgRes.ok) return Response.json({ error: 'Telegram failed' }, { status: 502 })
   return Response.json({ ok: true })
+}
+
+export async function POST(req, env = process.env) {
+  return sendTelegram(await req.json(), env)
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
+    res.statusCode = 405
+    res.end()
+    return
+  }
+
+  try {
+    const response = await sendTelegram(req.body, process.env)
+    res.statusCode = response.status
+    res.setHeader('Content-Type', 'application/json')
+    res.end(await response.text())
+  } catch (error) {
+    console.error('Telegram API request failed:', error)
+    res.statusCode = 500
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ error: 'Telegram request failed' }))
+  }
 }
